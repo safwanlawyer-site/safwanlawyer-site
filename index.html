@@ -95,9 +95,24 @@ h1{font-size:30px}.hero p{margin-inline:auto}header{padding:30px 0 40px}
 <div class="fabs"><a class="fab" href="tel:+966508696778" aria-label="اتصال" style="background:#101c3c">اتصال</a><a class="fab" href="https://wa.me/966508696778" aria-label="تواصل عبر واتساب" target="_blank" rel="noopener noreferrer">واتساب</a></div>
 <script>
 (function(){var f=document.querySelector('form');
+// Count contact attempts without passing link URLs or form data to Analytics.
+function trackContact(eventName){
+  try { if(typeof window.gtag==='function') window.gtag('event',eventName,{send_to:'G-1D63562PW2'}); }
+  catch (_) { /* Analytics should never block the contact action. */ }
+}
+function trackContactLink(e){
+  if(e.defaultPrevented || (e.type==='auxclick' && e.button!==1)) return;
+  var a=e.target instanceof Element && e.target.closest('a[href]');
+  if(!a) return;
+  if(a.protocol==='tel:') trackContact('phone_click');
+  else if(a.protocol==='https:' && a.hostname==='wa.me') trackContact('whatsapp_click');
+}
+document.addEventListener('click',trackContactLink);
+document.addEventListener('auxclick',trackContactLink);
 function go(){var v=function(n){var e=f.elements.namedItem(n);return e?e.value:''};
 if(!v('n')){f.reportValidity();return}
 var m="السلام عليكم، أنا "+v('n')+". أحتاج استشارة بخصوص: "+v('t')+(v('d')?"\n"+v('d'):"");
+trackContact('whatsapp_click');
 window.open("https://wa.me/966508696778?text="+encodeURIComponent(m),"_blank","noopener");}
 f.addEventListener('submit',function(e){e.preventDefault()});
 f.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();go()}});
